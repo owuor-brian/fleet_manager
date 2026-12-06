@@ -76,6 +76,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "core.demo_login.DemoAutoLoginMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "core.middleware.AuditActorMiddleware",
     "core.middleware.NoStoreForPrivatePagesMiddleware",
@@ -241,6 +242,9 @@ VAPID_SUBJECT = env("VAPID_SUBJECT")
 
 # Demo data is refused unless this is set. Never set it in production.
 ALLOW_DEMO_DATA = env_bool("ALLOW_DEMO_DATA", False)
+# Local demo only (also needs DEBUG and ALLOW_DEMO_DATA): "owner" or "staff"
+# signs in that sample account automatically. See core/demo_login.py.
+DEMO_AUTO_LOGIN = env("DEMO_AUTO_LOGIN").strip().lower()
 
 LOGGING = {
     "version": 1,

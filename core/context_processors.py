@@ -31,7 +31,10 @@ def fleet(request):
         href = reverse(name)
         active = path == href if href == "/" else path.startswith(href)
         items.append({"name": name, "href": href, "label": label, "active": active})
+    from core.demo_login import demo_login_enabled
+
     return {
+        "demo_login": demo_login_enabled(),
         "is_owner": is_owner,
         "nav_items": items,
         "alert_count": alerts,

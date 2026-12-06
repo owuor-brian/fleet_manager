@@ -36,6 +36,12 @@
       {% endfor %}
     </nav>
   </header>
+  {% if demo_login %}
+  <div class="demo-banner" role="status">
+    Demo mode with sample data: signed in automatically as the sample {{ user.role_label|lower }}.
+    View as <a href="?demo_as=owner">Owner</a> · <a href="?demo_as=staff">Staff</a>
+  </div>
+  {% endif %}
   <div id="offline-banner" class="offline-banner hidden" role="status">
     You are offline. Pages and changes need a connection.
   </div>

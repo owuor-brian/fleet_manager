@@ -70,6 +70,8 @@ p { margin: 0; }
 .nav a:hover { color: #fff; }
 .nav a.active { background: rgb(255 255 255 / .15); color: #fff; }
 .count { margin-left: .35rem; border-radius: 999px; background: var(--red-strong); color: #fff; padding: .05rem .4rem; font-size: .75rem; font-weight: 700; }
+.demo-banner { background: #e0f2fe; color: #075985; padding: .5rem 1rem; text-align: center; font-size: .875rem; }
+.demo-banner a { font-weight: 600; }
 .offline-banner { background: #fef3c7; color: #78350f; padding: .5rem 1rem; text-align: center; font-size: .875rem; }
 .container { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem calc(env(safe-area-inset-bottom) + 1.5rem); }
 
