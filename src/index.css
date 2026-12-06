@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+}
+
+/* Tabular numbers for money and countdowns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  font: inherit;
+}
+
+/* Vehicle markers on the live map. */
+.vehicle-marker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, -50%);
+  width: max-content;
+}
+.vehicle-marker.ok { background: #0f766e; }
+.vehicle-marker.stale { background: #64748b; }
+.vehicle-marker.alert {
+  background: #dc2626;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.6); }
+  50% { box-shadow: 0 0 0 8px rgb(220 38 38 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-marker.alert { animation: none; }
+}

@@ -1,0 +1,9 @@
+# Store every text file with LF in the repository, whatever the contributor's
+# platform. Windows checkouts still get CRLF locally.
+* text=auto eol=lf
+
+# Binary files git must not touch.
+*.png binary
+*.jpeg binary
+*.jpg binary
+*.woff2 binary

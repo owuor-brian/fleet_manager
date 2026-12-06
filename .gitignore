@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dev-dist/
+*.log
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+
+# Local working files that are not part of the app
+~$*
+*.docx
+*.jpeg
+10k-websites-skill/
+.claude/
