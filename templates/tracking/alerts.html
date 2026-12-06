@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Boundary alerts{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Boundary alerts</h1><p class="subtitle">A red badge stays until the vehicle is back inside and you acknowledge it.</p></div>
+  <form method="get"><label class="check"><input type="checkbox" name="all" value="1" {% if show_all %}checked{% endif %} data-autosubmit> Show history</label></form>
+</div>
+<section class="card">
+  {% if breaches %}
+  <ul class="list">
+    {% for b in breaches %}
+    <li class="stack pad-y">
+      <div class="row-between">
+        <div>
+          <div class="strong">{{ b.vehicle.plate }} · {{ b.vehicle.make }} {{ b.vehicle.model }}</div>
+          <div class="small muted">Left {{ b.opened_at|nairobi }}{% if b.closed_at %} · back inside {{ b.closed_at|nairobi }}{% else %} · still outside{% endif %}</div>
+          {% if b.hire %}<div class="small muted">{{ b.hire.client.full_name }} · <a class="underline" href="tel:{{ b.hire.client.phone }}">{{ b.hire.client.phone }}</a></div>{% endif %}
+        </div>
+        <div class="row">
+          {% if b.shows_badge %}<span class="badge badge-red">{% if b.closed_at %}Needs acknowledgement{% else %}Outside{% endif %}</span>{% endif %}
+          {% if not b.acknowledged_at %}
+            <button type="button" class="btn btn-secondary" data-open="dlg-ack-{{ b.pk }}">Acknowledge</button>
+          {% else %}
+            <span class="xsmall muted">Acknowledged {{ b.acknowledged_at|nairobi }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="row xsmall">
+        {% for n in b.notifications.all %}<span class="badge {% if n.status == 'sent' or n.status == 'delivered' %}badge-green{% elif n.status == 'failed' %}badge-red{% else %}badge-amber{% endif %}" title="{{ n.last_error }}">{{ n.label }}</span>{% endfor %}
+        <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat={{ b.exit_lat }}&amp;mlon={{ b.exit_lon }}#map=15/{{ b.exit_lat }}/{{ b.exit_lon }}">Exit point</a>
+      </div>
+      {% if b.ack_note %}<p class="small muted">Note: {{ b.ack_note }}</p>{% endif %}
+      {% if not b.acknowledged_at %}
+      <dialog id="dlg-ack-{{ b.pk }}" aria-labelledby="dlg-ack-title-{{ b.pk }}">
+        <div class="dialog-head"><h2 id="dlg-ack-title-{{ b.pk }}">Acknowledge alert</h2><button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button></div>
+        <form method="post" action="{% url 'breach_acknowledge' b.pk %}" class="stack">
+          {% csrf_token %}
+          {% if not b.closed_at %}<p class="small muted">The vehicle is still outside. The red badge clears once it is back inside.</p>{% endif %}
+          <div class="field"><label for="note-{{ b.pk }}">Note (optional)</label><textarea id="note-{{ b.pk }}" name="note" rows="3" maxlength="500" placeholder="e.g. Called client, returning now"></textarea></div>
+          <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Acknowledge</button>
+        </form>
+      </dialog>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No boundary alerts.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>My account</h1><p class="subtitle">{{ user.email }} · {{ user.role_label }}</p></div></div>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Change password</h2></div>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      {% include "partials/field.html" with field=form.new_password1 %}
+      {% include "partials/field.html" with field=form.new_password2 %}
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save password</button>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>About this account</h2></div>
+    <dl class="facts">
+      <div><dt>Name</dt><dd>{{ user.full_name|default:"—" }}</dd></div>
+      <div><dt>Role</dt><dd>{{ user.role_label }}</dd></div>
+      <div><dt>Phone for alerts</dt><dd>{{ user.phone|default:"—" }}</dd></div>
+    </dl>
+    {% if not is_owner %}<p class="small muted mt-1">The owner manages names, roles and phone numbers.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

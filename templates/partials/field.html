@@ -1,0 +1,14 @@
+{% if field.field.widget.input_type == 'checkbox' %}
+<div class="field">
+  <label class="check" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+  {% if field.help_text %}<span class="hint">{{ field.help_text }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% else %}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if hint %}<span class="hint" id="{{ hint_id }}">{{ hint }}</span>{% elif field.help_text %}<span class="hint">{{ field.help_text }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}

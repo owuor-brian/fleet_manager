@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Daily rate · {{ vehicle.plate }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Daily rate · {{ vehicle.plate }}</h1><p class="subtitle">Current: {% if current %}{{ current|kes }} per day{% else %}not set{% endif %}</p></div>
+  <a class="btn btn-secondary" href="{% url 'vehicles' %}">Back</a>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      {% include "partials/field.html" with field=form.amount %}
+      <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Set rate</button>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>History</h2></div>
+    {% if history %}
+    <ul class="list small num">
+      {% for r in history %}<li class="list-row"><span>{{ r.daily_rate_minor|kes }}</span><span class="muted">from {{ r.effective_from|nairobi }}</span></li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty">No rate set yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

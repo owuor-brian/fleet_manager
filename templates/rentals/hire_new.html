@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New hire{% endblock %}
+{% block content %}
+<div class="page-header"><h1>New hire</h1></div>
+{{ vehicle_rates|json_script:"vehicle-rates" }}
+<form method="post" class="stack">
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  <section class="card">
+    <div class="card-head"><h2>Vehicle and client</h2></div>
+    <div class="fields fields-2">
+      {% include "partials/field.html" with field=form.vehicle hint=" " hint_id="rate-hint" %}
+      {% include "partials/field.html" with field=form.start_at %}
+      <div class="field">
+        {% include "partials/field.html" with field=form.client %}
+        <a class="btn btn-secondary mt-1" href="{% url 'client_new' %}?next={% url 'hire_new' %}">New client</a>
+      </div>
+    </div>
+    {% if no_vehicles %}<p class="notice-warn mt-1">No vehicles are available right now.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>First payment</h2>{% include "partials/field.html" with field=form.with_payment %}</div>
+    <div id="payment-fields" class="{% if form.is_bound and not form.with_payment.value %}hidden{% endif %}">
+      <div class="fields fields-2">
+        {% include "partials/field.html" with field=form.amount %}
+        {% include "partials/field.html" with field=form.method %}
+        {% include "partials/field.html" with field=form.reference %}
+        {% include "partials/field.html" with field=form.received_at %}
+      </div>
+      <p id="payment-cover" class="small muted mt-1" aria-live="polite"></p>
+    </div>
+    <p id="no-payment-note" class="notice-warn {% if not form.is_bound or form.with_payment.value %}hidden{% endif %}">Without a payment the hire shows as Due back straight away.</p>
+  </section>
+
+  <section class="card">
+    {% include "partials/field.html" with field=form.notes %}
+  </section>
+
+  <button type="submit" class="btn btn-primary" data-busy="Saving…">Start hire</button>
+</form>
+{% endblock %}

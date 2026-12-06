@@ -136,6 +136,8 @@ Internal fleet tool for a car rental company in Nairobi, Kenya. Not a booking si
 
 ## 3. Proposed tech stack
 
+> **Update (December 2026):** the app now uses option B below: **Django with server-rendered templates on PostgreSQL**. Supabase and React are no longer used. Row-level security is replaced by role checks in every Django view and service function. The audit log is written by Django and protected by PostgreSQL triggers. PostGIS is replaced by a server-side point-in-polygon check, and Realtime by polling the live map every 5 s. The rest of this section is kept as the original analysis. See the README for the current setup.
+
 ### Recommendation
 | Layer | Choice |
 |---|---|

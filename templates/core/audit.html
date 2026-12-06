@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Audit log</h1><p class="subtitle">Every change, who made it and when. Entries can never be edited or deleted.</p></div></div>
+<section class="card mb-2">
+  <form method="get" class="fields fields-4">
+    {% include "partials/field.html" with field=form.entity %}
+    {% include "partials/field.html" with field=form.actor %}
+    {% include "partials/field.html" with field=form.date_from %}
+    {% include "partials/field.html" with field=form.date_to %}
+    <div><button type="submit" class="btn btn-primary">Filter</button></div>
+  </form>
+</section>
+<section class="card">
+  {% if entries %}
+  <ul class="list">
+    {% for e, who in entries %}
+    <li>
+      <details class="audit">
+        <summary>
+          <span><span class="badge {% if e.action == 'insert' %}badge-green{% elif e.action == 'delete' %}badge-red{% else %}badge-sky{% endif %}">{{ e.action }}</span>
+            <span class="strong">{{ e.entity|underscores_to_spaces }}</span>
+            {% with keys=e.changed_keys %}{% if keys %}<span class="muted"> · {{ keys|join:", " }}</span>{% endif %}{% endwith %}
+          </span>
+          <span class="muted">{{ who }} · {{ e.at|nairobi }}</span>
+        </summary>
+        <div class="audit-body mono">
+          {% if e.action == 'update' %}
+            {% for k in e.changed_keys %}<div>{{ k }}: {{ e.before|get_item:k|truncatechars:80 }} → {{ e.after|get_item:k|truncatechars:80 }}</div>{% endfor %}
+          {% else %}
+            <pre>{% if e.after %}{{ e.after|pretty_json }}{% else %}{{ e.before|pretty_json }}{% endif %}</pre>
+          {% endif %}
+        </div>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No entries match.</p>
+  {% endif %}
+  <div class="row-between mt-1">
+    {% if page.has_previous %}<a class="btn btn-secondary" href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+    <span class="small muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-secondary" href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% else %}<span></span>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>{% block title %}Fleet Manager{% endblock %} · Fleet Manager</title>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'dashboard' %}">Fleet Manager</a>
+      <div class="row">
+        <a class="link-btn" href="{% url 'account' %}" title="My account">
+          <span class="who">{{ user.full_name|default:user.email }} · {{ user.role_label }}</span>
+        </a>
+        <form id="logout-form" method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="link-btn">Sign out</button>
+        </form>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      {% for item in nav_items %}
+        <a href="{{ item.href }}"{% if item.active %} class="active" aria-current="page"{% endif %}>
+          {{ item.label }}{% if item.name == 'alerts' %}<span id="nav-alert-count" class="count{% if not alert_count %} hidden{% endif %}">{{ alert_count }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </nav>
+  </header>
+  <div id="offline-banner" class="offline-banner hidden" role="status">
+    You are offline. Pages and changes need a connection.
+  </div>
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li class="msg-{{ message.tags|default:'info' }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+{% endblock %}
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

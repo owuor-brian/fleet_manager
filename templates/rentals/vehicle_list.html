@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Vehicles</h1>
+  {% if is_owner %}<a class="btn btn-primary" href="{% url 'vehicle_new' %}">Add vehicle</a>{% endif %}
+</div>
+<form method="get" class="mb-1">
+  <label class="check"><input type="checkbox" name="archived" value="1" {% if show_archived %}checked{% endif %} data-autosubmit> Show archived</label>
+  <noscript><button class="btn btn-ghost" type="submit">Apply</button></noscript>
+</form>
+<section class="card">
+  {% if rows %}
+  <ul class="list">
+    {% for v, rate in rows %}
+    <li class="list-row">
+      <div class="main">
+        <div class="title">{{ v.plate }} <span class="muted normal">· {{ v.make }} {{ v.model }}{% if v.colour %}, {{ v.colour }}{% endif %}</span></div>
+        <div class="meta num">
+          {% if rate %}{{ rate|kes }} per day{% else %}<span class="text-amber">No rate set</span>{% endif %}
+          {% if is_owner %}· {% if v.gps_device_id %}Tracker {{ v.get_gps_provider_display }} {{ v.gps_device_id }}{% else %}No tracker{% endif %}{% endif %}
+        </div>
+      </div>
+      <div class="row">
+        {% if v.is_demo %}<span class="badge badge-sky">Sample</span>{% endif %}
+        {% if is_owner and v.pk in alert_ids %}<span class="badge badge-red">Boundary alert</span>{% endif %}
+        <span class="badge {% if v.status == 'available' %}badge-green{% elif v.status == 'on_hire' %}badge-sky{% elif v.status == 'maintenance' %}badge-amber{% else %}badge-slate{% endif %}">{{ v.status_label }}</span>
+        {% if is_owner %}
+          <a class="btn btn-ghost" href="{% url 'vehicle_rate' v.pk %}">Rate</a>
+          <a class="btn btn-ghost" href="{% url 'vehicle_edit' v.pk %}">Edit</a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No vehicles yet.{% if is_owner %} <a class="underline" href="{% url 'vehicle_new' %}">Add the first one</a>.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

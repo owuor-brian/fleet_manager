@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}{{ hire.vehicle.plate }} · {{ hire.client.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ hire.vehicle.plate }} · {{ hire.client.full_name }}</h1>
+    <p class="subtitle">{{ hire.vehicle.make }} {{ hire.vehicle.model }} · <a class="underline" href="tel:{{ hire.client.phone }}">{{ hire.client.phone }}</a></p>
+  </div>
+  {% state_badge s.state %}
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Time and money</h2></div>
+    {% if s.is_open %}<p class="mb-1 big">{% time_left s %}</p>{% endif %}
+    <dl class="facts">
+      <div><dt>Started</dt><dd>{{ hire.start_at|nairobi }}</dd></div>
+      <div><dt>Daily rate</dt><dd>{{ hire.daily_rate_minor|kes }}</dd></div>
+      <div><dt>Paid</dt><dd>{{ s.total_paid_minor|kes }}</dd></div>
+      <div><dt>Days paid</dt><dd>{{ s.paid_days }}</dd></div>
+      <div><dt>Paid until</dt><dd>{{ s.paid_until|nairobi }}</dd></div>
+      <div><dt>Credit</dt><dd>{{ s.credit_minor|kes }}</dd></div>
+      {% if hire.returned_at %}
+        <div><dt>Returned</dt><dd>{{ hire.returned_at|nairobi }}</dd></div>
+        <div><dt>Days charged</dt><dd>{{ hire.days_charged }}</dd></div>
+        <div><dt>{% if s.balance_minor >= 0 %}Client owes{% else %}Credit due to client{% endif %}</dt>
+          <dd class="{% if s.balance_minor > 0 %}text-red{% elif s.balance_minor < 0 %}text-green{% endif %}">{{ s.balance_minor|kes_abs }}</dd></div>
+        <div><dt>Settled</dt><dd>{% if hire.settled_at %}{{ hire.settled_at|nairobi }}: {{ hire.settlement_note }}{% else %}Not yet{% endif %}</dd></div>
+      {% elif hire.cancelled_at %}
+        <div><dt>Cancelled</dt><dd>{{ hire.cancelled_at|nairobi }}: {{ hire.cancel_reason }}</dd></div>
+      {% else %}
+        <div><dt>Owed if returned now</dt><dd>{% if s.balance_minor > 0 %}<span class="text-red">{{ s.balance_minor|kes }}</span>{% else %}{{ 0|kes }}{% endif %}</dd></div>
+      {% endif %}
+    </dl>
+    {% if hire.notes %}<p class="small muted mt-1">Notes: {{ hire.notes }}</p>{% endif %}
+    <div class="row mt-2">
+      {% if s.is_open %}<button type="button" class="btn btn-primary" data-open="dlg-return">Record return</button>{% endif %}
+      {% if is_owner and hire.returned_at and not hire.settled_at %}<button type="button" class="btn btn-secondary" data-open="dlg-settle">Record settlement</button>{% endif %}
+      {% if is_owner and s.is_open and s.total_paid_minor == 0 %}<button type="button" class="btn btn-ghost" data-open="dlg-cancel">Cancel hire</button>{% endif %}
+    </div>
+    {% if s.state == 'due_back' %}<p class="notice mt-1">Paid time has ended. A return within the grace window costs no extra day.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Log a payment</h2></div>
+    {% if hire.cancelled_at %}
+      <p class="empty">This hire was cancelled.</p>
+    {% else %}
+    <form method="post" action="{% url 'hire_payment' hire.pk %}" class="stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" with form=payment_form %}
+      <div class="fields fields-2">
+        {% include "partials/field.html" with field=payment_form.amount %}
+        {% include "partials/field.html" with field=payment_form.method %}
+        {% include "partials/field.html" with field=payment_form.reference %}
+        {% include "partials/field.html" with field=payment_form.received_at %}
+      </div>
+      <p id="payment-preview" class="small muted" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save payment</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="card span-2">
+    <div class="card-head"><h2>Payments</h2></div>
+    {% if payments %}
+    <ul class="list">
+      {% for p in payments %}
+      <li class="list-row small">
+        <div class="main">
+          <div class="num strong">{{ p.amount_minor|kes }} · {{ p.method_label }} · <span class="mono">{{ p.reference }}</span></div>
+          <div class="muted">{{ p.received_at|nairobi }}{% if p.logged_by %} · logged by {{ p.logged_by }}{% endif %}{% if p.reverses_payment_id %} · Reversal: {{ p.reason }}{% endif %}</div>
+        </div>
+        <div class="row">
+          {% if p.reverses_payment_id %}<span class="badge badge-amber">Reversal</span>{% endif %}
+          {% if p.pk in reversed_ids %}<span class="badge badge-slate">Reversed</span>{% endif %}
+          {% if is_owner and not p.reverses_payment_id and p.pk not in reversed_ids %}
+            <button type="button" class="btn btn-ghost" data-open="dlg-reverse-{{ p.pk }}">Reverse</button>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No payments yet.</p>{% endif %}
+  </section>
+</div>
+<p class="small mt-2"><a class="underline" href="{% url 'hires' %}">Back to hires</a></p>
+
+{{ hire_js|json_script:"hire-data" }}
+
+{% if s.is_open %}
+<dialog id="dlg-return" aria-labelledby="dlg-return-title">
+  <div class="dialog-head"><h2 id="dlg-return-title">Record return</h2><button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button></div>
+  <form method="post" action="{% url 'hire_return' hire.pk %}" class="stack">
+    {% csrf_token %}
+    {% include "partials/field.html" with field=return_form.returned_at %}
+    <p id="return-preview" class="notice" aria-live="polite">The charge is worked out from the return time.</p>
+    <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Confirm return</button>
+  </form>
+</dialog>
+{% endif %}
+
+{% if is_owner and hire.returned_at and not hire.settled_at %}
+<dialog id="dlg-settle" aria-labelledby="dlg-settle-title">
+  <div class="dialog-head"><h2 id="dlg-settle-title">Record settlement</h2><button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button></div>
+  <form method="post" action="{% url 'hire_settle' hire.pk %}" class="stack">
+    {% csrf_token %}
+    <p class="small">{% if s.balance_minor > 0 %}The client owes {{ s.balance_minor|kes }}.{% elif s.balance_minor < 0 %}{{ s.balance_minor|kes_abs }} is due back to the client.{% else %}Nothing is owed either way.{% endif %}</p>
+    {% include "partials/field.html" with field=settle_form.note %}
+    <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Save</button>
+  </form>
+</dialog>
+{% endif %}
+
+{% if is_owner and s.is_open and s.total_paid_minor == 0 %}
+<dialog id="dlg-cancel" aria-labelledby="dlg-cancel-title">
+  <div class="dialog-head"><h2 id="dlg-cancel-title">Cancel hire</h2><button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button></div>
+  <form method="post" action="{% url 'hire_cancel' hire.pk %}" class="stack">
+    {% csrf_token %}
+    <p class="small">Use this only for a hire started by mistake. The vehicle becomes Available again and the hire is kept on record as cancelled.</p>
+    {% include "partials/field.html" with field=reason_form.reason %}
+    <button type="submit" class="btn btn-danger btn-block" data-busy="Saving…">Cancel hire</button>
+  </form>
+</dialog>
+{% endif %}
+
+{% if is_owner %}
+{% for p in payments %}{% if not p.reverses_payment_id and p.pk not in reversed_ids %}
+<dialog id="dlg-reverse-{{ p.pk }}" aria-labelledby="dlg-reverse-title-{{ p.pk }}">
+  <div class="dialog-head"><h2 id="dlg-reverse-title-{{ p.pk }}">Reverse payment</h2><button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button></div>
+  <form method="post" action="{% url 'payment_reverse' p.pk %}" class="stack">
+    {% csrf_token %}
+    <p class="small">This adds a negative entry of {{ p.amount_minor|kes }} for {{ p.reference }}. The original stays on record.</p>
+    <div class="field"><label for="reason-{{ p.pk }}">Reason</label><textarea id="reason-{{ p.pk }}" name="reason" rows="3" required maxlength="500"></textarea></div>
+    <button type="submit" class="btn btn-danger btn-block" data-busy="Saving…">Reverse payment</button>
+  </form>
+</dialog>
+{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

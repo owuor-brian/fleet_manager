@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if client %}Edit client{% else %}Add client{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% if client %}Edit client{% else %}Add client{% endif %}</h1>
+  <a class="btn btn-secondary" href="{% if next %}{{ next }}{% else %}{% url 'clients' %}{% endif %}">Back</a>
+</div>
+<section class="card">
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "partials/form_errors.html" %}
+    {% include "partials/field.html" with field=form.full_name %}
+    {% include "partials/field.html" with field=form.phone %}
+    <div class="fields fields-2">
+      {% include "partials/field.html" with field=form.national_id %}
+      {% include "partials/field.html" with field=form.licence_number %}
+    </div>
+    {% include "partials/field.html" with field=form.notes %}
+    <p class="xsmall muted">Tell the client that the vehicle is tracked by GPS while on hire.</p>
+    <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Save client</button>
+  </form>
+</section>
+{% endblock %}

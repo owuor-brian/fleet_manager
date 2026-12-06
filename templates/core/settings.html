@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Settings</h1>
+  <a class="btn btn-secondary" href="{% url 'people' %}">People</a>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>My alerts</h2></div>
+    <div class="stack small">
+      <p>Boundary alerts come to this device as push notifications. If push fails, or no device is set up, they come by SMS to your phone.</p>
+      <div id="push-controls" data-vapid-key="{{ vapid_public_key }}" data-subscribe-url="{% url 'push_subscribe' %}" data-unsubscribe-url="{% url 'push_unsubscribe' %}">
+        <button type="button" id="push-toggle" class="btn btn-primary hidden">Turn on alerts on this device</button>
+        <p id="push-status" class="muted mt-1" aria-live="polite"></p>
+      </div>
+      <form method="post" class="row" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="section" value="phone">
+        {% include "partials/field.html" with field=phone_form.phone %}
+        <button type="submit" class="btn btn-secondary" data-busy="Saving…">Save</button>
+      </form>
+      {% if not user.phone and not has_push_device %}<p class="notice-warn">With no push device and no phone, you will not receive boundary alerts.</p>{% endif %}
+      {% if not sms_configured %}<p class="notice-warn">SMS is not configured on the server yet (Africa's Talking). Messages are recorded as failed until it is.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Alert messages</h2></div>
+    <p class="small muted mb-1">Placeholders: {% templatetag openvariable %}plate{% templatetag closevariable %} {% templatetag openvariable %}time{% templatetag closevariable %} {% templatetag openvariable %}client_name{% templatetag closevariable %} {% templatetag openvariable %}client_phone{% templatetag closevariable %} {% templatetag openvariable %}company_name{% templatetag closevariable %}. Keep SMS under 160 characters to send as one message.</p>
+    <div class="stack">
+      {% for tpl, form in templates %}
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="template">
+        <input type="hidden" name="key" value="{{ tpl.key }}">
+        <div class="field">
+          <label for="tpl-{{ tpl.key }}">{{ tpl.description }}</label>
+          <textarea id="tpl-{{ tpl.key }}" name="body" rows="3" maxlength="480" required>{{ tpl.body }}</textarea>
+          <span class="hint">{{ tpl.body|length }} characters</span>
+        </div>
+        <div><button type="submit" class="btn btn-secondary" data-busy="Saving…">Save</button></div>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card span-2">
+    <div class="card-head"><h2>General</h2></div>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      <input type="hidden" name="section" value="general">
+      {% include "partials/form_errors.html" with form=general %}
+      <div class="fields fields-2">
+        {% for field in general %}{% include "partials/field.html" with field=field %}{% endfor %}
+      </div>
+      <div><button type="submit" class="btn btn-primary" data-busy="Saving…">Save</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

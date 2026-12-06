@@ -1,3 +1,0 @@
-# Single-page app fallback. The router handles paths in the browser, so the
-# host must serve index.html for any path it does not recognise as a file.
-/*  /index.html  200

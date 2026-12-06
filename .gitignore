@@ -1,12 +1,18 @@
-node_modules/
-dist/
-dev-dist/
-*.log
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+staticfiles/
+.coverage
+htmlcov/
+
+# Secrets and local settings
 .env
-.env.local
-.env.*.local
-supabase/.temp/
-supabase/.branches/
+.env.*
+!.env.example
+
+*.log
 .DS_Store
 
 # Local working files that are not part of the app

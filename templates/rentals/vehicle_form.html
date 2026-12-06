@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if vehicle %}Edit {{ vehicle.plate }}{% else %}Add vehicle{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% if vehicle %}Edit vehicle · {{ vehicle.plate }}{% else %}Add vehicle{% endif %}</h1>
+  <a class="btn btn-secondary" href="{% url 'vehicles' %}">Back</a>
+</div>
+<section class="card">
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="fields fields-2">
+      {% include "partials/field.html" with field=form.plate %}
+      {% include "partials/field.html" with field=form.status %}
+      {% include "partials/field.html" with field=form.make %}
+      {% include "partials/field.html" with field=form.model %}
+      {% include "partials/field.html" with field=form.colour %}
+      {% include "partials/field.html" with field=form.year %}
+      {% include "partials/field.html" with field=form.gps_provider %}
+      {% include "partials/field.html" with field=form.gps_device_id %}
+    </div>
+    {% include "partials/field.html" with field=form.notes %}
+    {% if not vehicle %}<p class="small muted">New vehicles start as Available. Set the daily rate next, from the vehicle list.</p>{% endif %}
+    <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Save</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Today</h1>
+  <a class="btn btn-primary" href="{% url 'hire_new' %}">New hire</a>
+</div>
+<div class="stats">
+  <a class="stat" href="{% url 'hires' %}"><div class="stat-value" data-stat="on_hire">{{ on_hire }}</div><div class="stat-label">On hire</div></a>
+  <a class="stat" href="{% url 'vehicles' %}"><div class="stat-value" data-stat="available">{{ available }}</div><div class="stat-label">Available</div></a>
+  <a class="stat" href="{% url 'hires' %}?state=due_back"><div class="stat-value{% if due_back %} text-amber{% endif %}" data-stat="due_back">{{ due_back }}</div><div class="stat-label">Due back</div></a>
+  <a class="stat" href="{% url 'hires' %}?state=overdue"><div class="stat-value{% if overdue %} text-red{% endif %}" data-stat="overdue">{{ overdue }}</div><div class="stat-label">Overdue</div></a>
+  <div class="stat"><div class="stat-value" data-stat="paid_today">{{ paid_today|kes }}</div><div class="stat-label">Paid today</div></div>
+  <a class="stat" href="{% url 'clients' %}"><div class="stat-value" data-stat="clients">{{ clients }}</div><div class="stat-label">Clients</div></a>
+  {% if is_owner %}
+  <a class="stat" href="{% url 'alerts' %}"><div class="stat-value{% if alerts %} text-red{% endif %}" data-stat="alerts">{{ alerts }}</div><div class="stat-label">Boundary alerts</div></a>
+  <a class="stat" href="{% url 'map' %}"><div class="stat-value" data-stat="gps_active">{{ gps_active }}</div><div class="stat-label">Trackers reporting</div></a>
+  {% endif %}
+</div>
+{% if is_owner and stale %}
+<p class="notice mb-2">{{ stale }} tracker{{ stale|pluralize:" has,s have" }} not reported recently. <a class="underline" href="{% url 'map' %}">See map</a></p>
+{% endif %}
+<section class="card">
+  <div class="card-head"><h2>Needs attention</h2></div>
+  {% if attention %}
+  <ul class="list">
+    {% for h, s in attention %}
+    <li><a class="list-row" href="{% url 'hire_detail' h.pk %}">
+      <div class="main"><div class="title">{{ h.vehicle.plate }} · {{ h.client.full_name }}</div><div class="meta">{% time_left s %}</div></div>
+      {% state_badge s.state %}
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No hires are due back or overdue.</p>
+  {% endif %}
+</section>
+{% endblock %}

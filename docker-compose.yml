@@ -1,0 +1,43 @@
+# Local stack: PostgreSQL, the web app and the scheduled-jobs worker.
+#   cp .env.example .env   (fill in DJANGO_SECRET_KEY and POSTGRES_PASSWORD at least)
+#   docker compose up --build
+#   docker compose exec web python manage.py createsuperuser
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: fleet
+      POSTGRES_USER: fleet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fleet -d fleet"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://fleet:${POSTGRES_PASSWORD}@db:5432/fleet
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    command: sh -c "python manage.py migrate --noinput && gunicorn fleet.wsgi --bind 0.0.0.0:8000 --workers 3"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://fleet:${POSTGRES_PASSWORD}@db:5432/fleet
+    command: python manage.py run_worker
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

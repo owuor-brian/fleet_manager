@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>People</h1><p class="subtitle">Who can sign in, and what they can do.</p></div>
+  <div class="row"><a class="btn btn-secondary" href="{% url 'settings' %}">Back to settings</a><a class="btn btn-primary" href="{% url 'person_new' %}">Add person</a></div>
+</div>
+<section class="card">
+  {% if people %}
+  <ul class="list">
+    {% for p in people %}
+    <li class="list-row">
+      <div class="main">
+        <div class="title">{{ p.full_name|default:"No name" }}{% if p.pk == user.pk %} <span class="muted">(you)</span>{% endif %}</div>
+        <div class="meta">{{ p.email }} · {{ p.phone|default:"No phone" }}</div>
+      </div>
+      <div class="row">
+        {% if p.is_demo %}<span class="badge badge-sky">Sample</span>{% endif %}
+        {% if not p.is_active %}<span class="badge badge-amber">Disabled</span>{% endif %}
+        <span class="badge badge-slate">{{ p.role_label }}</span>
+        <a class="btn btn-ghost" href="{% url 'person_edit' p.pk %}">Edit</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No people yet.</p>{% endif %}
+</section>
+{% endblock %}

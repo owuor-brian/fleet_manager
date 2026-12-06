@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card stack">
+    <div>
+      <h1>{% block heading %}Fleet Manager{% endblock %}</h1>
+      {% block lead %}{% endblock %}
+    </div>
+    {% if messages %}
+      <ul class="messages">{% for message in messages %}<li class="msg-{{ message.tags|default:'info' }}">{{ message }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block form %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Reports</h1><p class="subtitle">Revenue, use and boundary breaches per vehicle.</p></div></div>
+<section class="card mb-2">
+  <form method="get" class="fields fields-4">
+    {% include "partials/field.html" with field=form.date_from %}
+    {% include "partials/field.html" with field=form.date_to %}
+    <div class="field"><label>&nbsp;</label><button type="submit" class="btn btn-primary btn-block">Show</button></div>
+    {% if report %}<div class="field"><label>&nbsp;</label><a class="btn btn-secondary btn-block" href="?{{ csv_query }}">Download CSV</a></div>{% endif %}
+  </form>
+</section>
+{% if report %}
+<div class="stats">
+  <div class="stat"><div class="stat-value">{{ report.total_revenue_minor|kes }}</div><div class="stat-label">Money received (net of reversals)</div></div>
+  <div class="stat"><div class="stat-value">{{ report.total_hires }}</div><div class="stat-label">Hires started</div></div>
+  <div class="stat"><div class="stat-value">{{ report.total_days }}</div><div class="stat-label">Days charged at return</div></div>
+  <div class="stat"><div class="stat-value">{{ report.average_utilisation_pct }}%</div><div class="stat-label">Average use</div></div>
+</div>
+<section class="card">
+  {% if report.rows %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Vehicle</th><th class="n">Received</th><th class="n">Hires</th><th class="n">Days charged</th><th class="n">Hours on hire</th><th class="n">Use</th><th class="n">Breaches</th></tr></thead>
+      <tbody>
+        {% for r in report.rows %}
+        <tr>
+          <td><span class="strong">{{ r.vehicle.plate }}</span> <span class="muted">{{ r.vehicle.make }} {{ r.vehicle.model }}</span></td>
+          <td class="n">{{ r.revenue_minor|kes }}</td><td class="n">{{ r.hires_started }}</td><td class="n">{{ r.days_charged }}</td>
+          <td class="n">{{ r.hours_on_hire }}</td><td class="n">{{ r.utilisation_pct }}%</td><td class="n">{{ r.breaches }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Total</td><td class="n">{{ report.total_revenue_minor|kes }}</td><td class="n">{{ report.total_hires }}</td><td class="n">{{ report.total_days }}</td><td></td><td class="n">{{ report.average_utilisation_pct }}%</td><td class="n">{{ report.total_breaches }}</td></tr></tfoot>
+    </table>
+  </div>
+  {% else %}<p class="empty">No vehicles yet.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

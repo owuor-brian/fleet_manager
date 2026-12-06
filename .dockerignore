@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+__pycache__
+staticfiles
+.env
+.env.*
+!.env.example
+*.docx
+*.jpeg
+10k-websites-skill
+.claude

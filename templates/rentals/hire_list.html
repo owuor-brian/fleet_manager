@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load fleet %}
+{% block title %}Hires{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Hires</h1>
+  <a class="btn btn-primary" href="{% url 'hire_new' %}">New hire</a>
+</div>
+<nav class="pills" aria-label="Hire states">
+  {% for key, label in tabs %}
+    <a class="pill{% if tab == key %} active{% endif %}" href="{% url 'hires' %}{% if key != 'open' %}?state={{ key }}{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+<form method="get" class="mb-1" role="search">
+  {% if tab != 'open' %}<input type="hidden" name="state" value="{{ tab }}">{% endif %}
+  <label class="sr-only" for="hire-search">Search</label>
+  <input id="hire-search" type="search" name="q" value="{{ q }}" placeholder="Search plate, client or phone">
+</form>
+<section class="card">
+  {% if rows %}
+  <ul class="list">
+    {% for h, s in rows %}
+    <li><a class="list-row" href="{% url 'hire_detail' h.pk %}">
+      <div class="main">
+        <div class="title">{{ h.vehicle.plate }} · {{ h.client.full_name }}</div>
+        <div class="meta">
+          {% if s.state == 'returned' %}Returned {{ h.returned_at|nairobi }} · {{ h.days_charged|plural }}
+          {% elif s.state == 'cancelled' %}Cancelled {{ h.cancelled_at|nairobi }}
+          {% else %}{% time_left s %}{% endif %}
+        </div>
+      </div>
+      <div class="end">
+        {% state_badge s.state %}
+        {% if s.balance_minor > 0 and s.state != 'active' and s.state != 'cancelled' %}<span class="xsmall num text-red">{{ s.balance_minor|kes }} owed</span>{% endif %}
+      </div>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No hires here.</p>
+  {% endif %}
+</section>
+{% endblock %}

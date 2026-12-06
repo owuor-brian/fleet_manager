@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Live map{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Live map</h1><p class="subtitle">Vehicles update as positions arrive.</p></div></div>
+{% if not fence %}
+<p class="notice-warn mb-2">No city boundary is set, so breaches cannot be detected. <a class="underline" href="{% url 'geofence' %}">Draw it now</a>.</p>
+{% endif %}
+<div class="grid-map">
+  <div id="live-map" class="map-box" role="region" aria-label="Map of vehicles"></div>
+  <section class="card">
+    <div class="card-head"><h2>Vehicles</h2></div>
+    <ul id="vehicle-list" class="list vehicle-list">
+      {% for v in vehicles %}<li><button type="button" disabled><div><div class="strong">{{ v.plate }}</div></div></button></li>
+      {% empty %}<li class="empty">No vehicles yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{{ map_config|json_script:"map-config" }}
+{{ map_initial|json_script:"map-initial" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'js/map.js' %}" defer></script>
+{% endblock %}

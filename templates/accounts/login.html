@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block lead %}<p class="small muted">Sign in with the account the owner gave you.</p>{% endblock %}
+{% block form %}
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  {% include "partials/field.html" with field=form.username %}
+  {% include "partials/field.html" with field=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn-primary btn-block" data-busy="Signing in…">Sign in</button>
+  <p class="small center"><a class="underline muted" href="{% url 'password_reset' %}">Forgot password?</a></p>
+</form>
+{% endblock %}

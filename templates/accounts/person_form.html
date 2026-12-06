@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if person %}Edit {{ person }}{% else %}Add person{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% if person %}{{ person }}{% else %}Add person{% endif %}</h1>{% if person %}<p class="subtitle">{{ person.email }}</p>{% endif %}</div>
+  <a class="btn btn-secondary" href="{% url 'people' %}">Back</a>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <form method="post" class="stack" {% if person %}action="{% url 'person_edit' person.pk %}"{% endif %}>
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
+      {% if not person %}<p class="small muted">Give the new person their password in person. They can change it under My account.</p>{% endif %}
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save</button>
+    </form>
+  </section>
+  {% if person and password_form %}
+  <section class="card">
+    <div class="card-head"><h2>Set a new password</h2></div>
+    <form method="post" action="{% url 'person_password' person.pk %}" class="stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" with form=password_form %}
+      {% include "partials/field.html" with field=password_form.new_password1 %}
+      {% include "partials/field.html" with field=password_form.new_password2 %}
+      <button type="submit" class="btn btn-secondary" data-busy="Saving…">Set password</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

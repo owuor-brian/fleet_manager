@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static fleet %}
+{% block title %}City boundary{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/geoman/leaflet-geoman.css' %}">
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>City boundary</h1>
+    <p class="subtitle">{% if fence %}Current: {{ fence.name }}, saved {{ fence.created_at|nairobi }}{% else %}No boundary saved yet.{% endif %}</p>
+  </div>
+</div>
+<div class="grid-map">
+  <div id="fence-map" class="map-box edit" role="region" aria-label="Boundary editor"></div>
+  <section class="card">
+    <div class="card-head"><h2>Edit</h2></div>
+    <form id="fence-form" method="post" class="stack small">
+      {% csrf_token %}
+      <p>Use the polygon tool to draw the boundary, or the edit tool to move its corners. You can also import a GeoJSON file.</p>
+      <div class="field"><label for="fence-file">Import GeoJSON</label><input id="fence-file" type="file" accept=".geojson,.json,application/geo+json,application/json"></div>
+      <div class="field"><label for="fence-name">Name</label><input id="fence-name" type="text" name="name" maxlength="100" value="{% if fence %}{{ fence.name }}{% else %}Nairobi{% endif %}"></div>
+      <input type="hidden" name="geojson" value="">
+      <p id="fence-error" class="error-text hidden" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Save boundary</button>
+      <p class="xsmall muted">Every saved version is kept and recorded in the audit log.</p>
+    </form>
+  </section>
+</div>
+{{ map_config|json_script:"map-config" }}
+{{ geojson|json_script:"fence-initial" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'vendor/geoman/leaflet-geoman.min.js' %}" defer></script>
+<script src="{% static 'js/geofence.js' %}" defer></script>
+{% endblock %}

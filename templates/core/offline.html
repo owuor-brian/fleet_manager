@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Offline · Fleet Manager</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  {# Cached by the service worker: must never contain anything about the user. #}
+  <div class="auth-wrap">
+    <div class="auth-card stack">
+      <h1>You are offline</h1>
+      <p class="small">Fleet Manager needs a connection to show vehicles, hires and payments. Nothing private is kept on this device.</p>
+      <a class="btn btn-primary btn-block" href="/">Try again</a>
+    </div>
+  </div>
+</body>
+</html>
