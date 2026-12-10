@@ -1,0 +1,20 @@
+<svg class="tile-art-svg" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+  <ellipse cx="104" cy="101" rx="78" ry="6" fill="#1f2a37" opacity=".1"/>
+  {% if badge == "key" %}<g stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"><path d="M6 56h20"/><path d="M0 70h22"/><path d="M8 84h16"/></g>{% endif %}
+  <path d="M32 82l6-18q4-8 14-10l20-2 18-16q4-4 12-4h32q8 0 14 6l16 16q14 2 16 12l2 16q0 6-6 6H38q-6 0-6-6z" fill="currentColor"/>
+  <path d="M96 40L82 54h38V40z" fill="#e4f3ff"/>
+  <path d="M126 40v14h32l-12-12q-3-2-7-2z" fill="#e4f3ff"/>
+  <rect x="166" y="66" width="12" height="6" rx="2" fill="#ffe08a"/>
+  <rect x="34" y="68" width="8" height="5" rx="2" fill="#ff8a8a"/>
+  <path d="M100 60h10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <circle cx="64" cy="88" r="13" fill="#2b3542"/><circle cx="64" cy="88" r="6" fill="#cfd5df"/>
+  <circle cx="150" cy="88" r="13" fill="#2b3542"/><circle cx="150" cy="88" r="6" fill="#cfd5df"/>
+  <circle cx="172" cy="26" r="21" fill="#fff" stroke="currentColor" stroke-width="3"/>
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  {% if badge == "key" %}<circle cx="165" cy="33" r="6"/><path d="M169 29l12-12"/><path d="M177 21l4 4"/>
+  {% elif badge == "check" %}<path d="M162 27l7 7 13-14"/>
+  {% elif badge == "clock" %}<circle cx="172" cy="26" r="11"/><path d="M172 19v7l5 3"/>
+  {% elif badge == "alert" %}<path d="M172 14v15"/><path d="M172 36v1"/>
+  {% endif %}
+  </g>
+</svg>

@@ -40,8 +40,9 @@ class CleanDatabaseTests(TestCase):
             with self.subTest(key=key):
                 self.assertEqual(ctx[key], 0)
         self.assertEqual(ctx["attention"], [])
-        self.assertContains(res, "No hires are due back or overdue.")
-        self.assertContains(res, "KES 0")
+        for stat in ("on_hire", "available", "due_back", "overdue"):
+            with self.subTest(stat=stat):
+                self.assertContains(res, f'data-stat="{stat}">0<', html=False)
 
     def test_staff_dashboard_is_also_empty(self):
         self.client.force_login(make_staff())

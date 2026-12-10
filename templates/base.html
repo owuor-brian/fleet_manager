@@ -3,56 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b2545">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>{% block title %}Fleet Manager{% endblock %} · Fleet Manager</title>
   <link rel="manifest" href="{% url 'manifest' %}">
   <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="preload" href="{% static 'vendor/fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
 {% block body %}
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="{% url 'dashboard' %}">Fleet Manager</a>
-      <div class="row">
-        <a class="link-btn" href="{% url 'account' %}" title="My account">
-          <span class="who">{{ user.full_name|default:user.email }} · {{ user.role_label }}</span>
-        </a>
-        <form id="logout-form" method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="link-btn">Sign out</button>
-        </form>
-      </div>
-    </div>
-    <nav class="nav" aria-label="Main">
-      {% for item in nav_items %}
-        <a href="{{ item.href }}"{% if item.active %} class="active" aria-current="page"{% endif %}>
-          {{ item.label }}{% if item.name == 'alerts' %}<span id="nav-alert-count" class="count{% if not alert_count %} hidden{% endif %}">{{ alert_count }}</span>{% endif %}
-        </a>
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <a class="sidebar-brand" href="{% url 'dashboard' %}">
+      <img src="{% static 'icons/icon.svg' %}" alt="" width="30" height="30">
+      <span class="brand-name"><strong>FLEET</strong><small>MANAGER</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Main">
+      {% for section in nav_sections %}
+        {% if not forloop.first %}<div class="side-title">{{ section.title }}</div>{% endif %}
+        {% for item in section.items %}
+          <a href="{{ item.href }}"{% if item.active %} class="active" aria-current="page"{% endif %}>
+            {% include "partials/icon.html" with name=item.icon %}
+            <span class="side-label">{{ item.label }}</span>
+            {% if item.name == 'alerts' %}<span id="nav-alert-count" class="count{% if not alert_count %} hidden{% endif %}">{{ alert_count }}</span>{% endif %}
+          </a>
+        {% endfor %}
+        {% if forloop.first %}<div class="side-gap"></div>{% endif %}
       {% endfor %}
+      <div class="side-title">Session</div>
+      <form id="logout-form" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">{% include "partials/icon.html" with name="logout" %}<span class="side-label">Sign out</span></button>
+      </form>
     </nav>
-  </header>
-  {% if demo_login %}
-  <div class="demo-banner" role="status">
-    Demo mode with sample data: signed in automatically as the sample {{ user.role_label|lower }}.
-    View as <a href="?demo_as=owner">Owner</a> · <a href="?demo_as=staff">Staff</a>
-  </div>
-  {% endif %}
-  <div id="offline-banner" class="offline-banner hidden" role="status">
-    You are offline. Pages and changes need a connection.
-  </div>
-  <main class="container">
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}<li class="msg-{{ message.tags|default:'info' }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</li>{% endfor %}
-      </ul>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" data-sidebar-toggle hidden></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="top-icon" data-sidebar-toggle aria-controls="sidebar" aria-label="Show or hide the menu">
+        {% include "partials/icon.html" with name="menu" stroke="2.4" %}
+      </button>
+      <div class="top-right">
+        {% if user.last_login %}<span class="last-login">Last login: {{ user.last_login|date:"Y-m-d H:i:s" }}</span>{% endif %}
+        <a class="top-icon" href="{% url 'account' %}" title="My account">{% include "partials/icon.html" with name="mail" %}</a>
+        {% if is_owner %}
+        <a class="top-icon bell" href="{% url 'alerts' %}" title="Boundary alerts">
+          {% include "partials/icon.html" with name="bell" %}
+          {% if alert_count %}<span class="bell-count">{{ alert_count }}</span>{% endif %}
+        </a>
+        {% endif %}
+        <a class="hello" href="{% url 'account' %}">
+          <span class="hello-text">Hello, <strong>{{ user.full_name|default:user.email|upper }}</strong></span>
+          <span class="avatar" aria-hidden="true">{{ user.full_name|default:user.email|first|upper }}</span>
+        </a>
+      </div>
+    </header>
+    {% if demo_login %}
+    <div class="demo-banner" role="status">
+      Demo mode with sample data: signed in automatically as the sample {{ user.role_label|lower }}.
+      View as <a href="?demo_as=owner">Owner</a> · <a href="?demo_as=staff">Staff</a>
+    </div>
     {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+      You are offline. Pages and changes need a connection.
+    </div>
+    <main class="container">
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}<li class="msg-{{ message.tags|default:'info' }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <span>Copyright © {% now "Y" %} <span class="footer-brand">Fleet Manager</span>. All rights reserved.</span>
+      <span>Signed in as {{ user.role_label }}</span>
+    </footer>
+  </div>
+</div>
 {% endblock %}
 <script src="{% static 'js/app.js' %}" defer></script>
 {% block scripts %}{% endblock %}

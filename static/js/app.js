@@ -53,6 +53,51 @@
     });
   }
 
+  // Sidebar: slides over the page on small screens, collapses on large ones.
+  var shell = document.getElementById('shell');
+  var backdrop = document.getElementById('sidebar-backdrop');
+  if (shell) {
+    var wide = window.matchMedia('(min-width: 900px)');
+    try { if (localStorage.getItem('sidebar') === 'collapsed') shell.classList.add('collapsed'); } catch (e) {}
+    var closeMobile = function () {
+      shell.classList.remove('open');
+      if (backdrop) backdrop.hidden = true;
+    };
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-sidebar-toggle]')) return;
+      if (wide.matches) {
+        var collapsed = shell.classList.toggle('collapsed');
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (err) {}
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 250);
+      } else if (shell.classList.contains('open')) {
+        closeMobile();
+      } else {
+        shell.classList.add('open');
+        if (backdrop) backdrop.hidden = false;
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMobile(); });
+    wide.addEventListener('change', closeMobile);
+  }
+
+  // Dashboard numbers count up from zero when the page opens.
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    document.querySelectorAll('.tile-value[data-stat]').forEach(function (el) {
+      var target = parseInt(el.textContent, 10);
+      if (!(target > 0) || String(target) !== el.textContent.trim()) return;
+      var t0 = null, ms = 700;
+      el.textContent = '0';
+      var step = function (t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min(1, (t - t0) / ms);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
   // Offline banner.
   var banner = document.getElementById('offline-banner');
   function syncOnline() { if (banner) banner.classList.toggle('hidden', navigator.onLine); }

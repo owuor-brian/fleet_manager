@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -53,6 +54,21 @@ def dashboard(request):
         "clients": Client.objects.count(),
         "attention": attention,
     }
+    fleet_total = vehicles.count()
+    open_hires = len(rows)
+
+    def pct(part, whole):
+        return round(100 * part / whole) if whole else 0
+
+    ctx.update(
+        {
+            "fleet_total": fleet_total,
+            "on_hire_pct": pct(ctx["on_hire"], fleet_total),
+            "available_pct": pct(ctx["available"], fleet_total),
+            "due_back_pct": pct(ctx["due_back"], open_hires),
+            "overdue_pct": pct(ctx["overdue"], open_hires),
+        }
+    )
     if request.user.is_owner:
         from tracking.models import VehicleGeoState
         from tracking.services import alert_count
@@ -194,8 +210,8 @@ def manifest(request):
         "name": "Fleet Manager",
         "short_name": "Fleet",
         "description": "Vehicles, hires, payments and live tracking",
-        "theme_color": "#0f172a",
-        "background_color": "#f8fafc",
+        "theme_color": "#0b2545",
+        "background_color": "#f1f4f9",
         "display": "standalone",
         "orientation": "portrait",
         "start_url": "/",
@@ -217,6 +233,9 @@ SHELL_ASSETS = [
     "icons/icon-192.png",
     "icons/icon-512.png",
     "icons/icon.svg",
+    "vendor/fonts/inter-latin-wght-normal.woff2",
+    "vendor/fonts/instrument-serif-latin-400-italic.woff2",
+    "vendor/fonts/instrument-serif-latin-400-normal.woff2",
 ]
 
 
@@ -225,8 +244,16 @@ SHELL_ASSETS = [
 @cache_control(no_cache=True)
 def service_worker(request):
     # In production the static URLs carry content hashes, so any asset change
-    # gives the service worker a new cache name.
+    # gives the service worker a new cache name. In development they do not,
+    # so the files' modification times stand in for the hashes.
     assets = "|".join(static(a) for a in SHELL_ASSETS)
+    if settings.DEBUG:
+        from django.contrib.staticfiles import finders
+
+        for a in SHELL_ASSETS:
+            path = finders.find(a)
+            if path:
+                assets += f"|{os.path.getmtime(path)}"
     body = render_to_string(
         "core/sw.js",
         {
