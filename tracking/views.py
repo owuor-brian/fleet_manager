@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.permissions import owner_required
+from core.net import client_ip
 from rentals.services import BusinessRuleError
 from tracking import services
 from tracking.adapters import gpsgo
@@ -111,7 +112,7 @@ def breach_acknowledge(request, pk):
 
 
 def _client_ip(request) -> str:
-    return request.META.get("REMOTE_ADDR", "")
+    return client_ip(request)
 
 
 @csrf_exempt

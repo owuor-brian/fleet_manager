@@ -10,3 +10,5 @@ staticfiles
 *.jpeg
 10k-websites-skill
 .claude
+*.sqlite3
+*.log

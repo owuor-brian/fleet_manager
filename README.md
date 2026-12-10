@@ -141,7 +141,9 @@ The seed command prints passwords for two sample accounts. Every sample record i
 
 ## Deploying
 
-- Set `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `DATABASE_URL`. Set `DJANGO_BEHIND_PROXY=true` when HTTPS ends at a proxy.
+- Set `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `DATABASE_URL`. Set `DJANGO_BEHIND_PROXY=true` when HTTPS ends at a proxy, and `DJANGO_TRUSTED_PROXY_COUNT` to the number of proxies in front of the app (usually `1`) so rate limits see each caller's own address.
+- Never deploy with `DJANGO_DEBUG=true`, `ALLOW_DEMO_DATA=true` or `DEMO_AUTO_LOGIN` set. `docker compose` reads `.env`, so check it before starting the stack anywhere others can reach.
+- Sign-in is rate limited: 10 failed attempts for one email, or 30 from one IP address, lock sign-in for 15 minutes (the admin sign-in too). Password-reset emails are capped at 3 per address and 5 per IP address per hour.
 - Run `python manage.py migrate` and `python manage.py collectstatic`. WhiteNoise serves the static files.
 - Run two processes, the web server and the worker (see the [Procfile](Procfile)). Where a worker process is not possible, call `POST /tasks/poll-gps/`, `/tasks/send-notifications/` and `/tasks/purge-positions/` from a scheduler, with the `X-Cron-Secret` header.
 - Docker: `docker compose up --build` starts PostgreSQL, the web app and the worker. Set `POSTGRES_PASSWORD` and `DJANGO_SECRET_KEY` in `.env` first.

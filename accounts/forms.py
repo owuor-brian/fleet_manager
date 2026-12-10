@@ -1,12 +1,50 @@
-from django import forms
-from django.contrib.auth import password_validation
-from django.contrib.auth.forms import AuthenticationForm
+import logging
 
+from django import forms
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth import password_validation
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+
+from accounts import throttle
 from accounts.models import Role, User
 from core.formatting import normalise_kenyan_phone
+from core.net import client_ip
+
+log = logging.getLogger(__name__)
 
 
-class EmailAuthenticationForm(AuthenticationForm):
+class ThrottledLoginMixin:
+    """Refuses to check the password while the account or IP is locked out.
+    Failures are counted by accounts/signals.py."""
+
+    def clean(self):
+        email = (self.cleaned_data.get("username") or "").strip().lower()
+        ip = client_ip(self.request) if self.request is not None else ""
+        if throttle.login_locked(email, ip):
+            raise forms.ValidationError(throttle.LOCKED_MESSAGE, code="throttled")
+        return super().clean()
+
+
+class ThrottledAdminAuthenticationForm(ThrottledLoginMixin, AdminAuthenticationForm):
+    pass
+
+
+class ThrottledPasswordResetForm(PasswordResetForm):
+    """Caps reset emails per IP and per address. The page reads the same either
+    way, so it never reveals whether an address has an account."""
+
+    def save(self, *args, request=None, **kwargs):
+        email = self.cleaned_data["email"]
+        ip = client_ip(request) if request is not None else ""
+        over_ip = throttle.hit(throttle.RESET_PER_IP, ip) > throttle.RESET_PER_IP.max_hits
+        over_email = throttle.hit(throttle.RESET_PER_EMAIL, email) > throttle.RESET_PER_EMAIL.max_hits
+        if over_ip or over_email:
+            log.warning("Password reset email not sent: rate limit reached (ip %s)", ip)
+            return
+        return super().save(*args, request=request, **kwargs)
+
+
+class EmailAuthenticationForm(ThrottledLoginMixin, AuthenticationForm):
     username = forms.EmailField(
         label="Email", widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"})
     )

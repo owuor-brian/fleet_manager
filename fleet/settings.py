@@ -181,6 +181,13 @@ if not DEBUG and not TESTING:
     if env_bool("DJANGO_BEHIND_PROXY", False):
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# How many reverse proxies in front of the app append to X-Forwarded-For.
+# 0 (the default) uses the connection's own address. Set it to the real number
+# (usually 1) behind a proxy, so rate limits and webhook IP checks see the
+# caller's address and not the proxy's. A number that is too high lets callers
+# pick their own address.
+TRUSTED_PROXY_COUNT = int(env("DJANGO_TRUSTED_PROXY_COUNT", "0"))
+
 TILE_URL = env("TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
 TILE_ATTRIBUTION = env(
     "TILE_ATTRIBUTION",

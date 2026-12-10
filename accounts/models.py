@@ -125,3 +125,15 @@ class User(AbstractBaseUser, PermissionsMixin):
             if not purge_allowed() and self._was_active_owner() and not self._other_owner_exists(self.pk):
                 raise OwnerRequiredError("At least one active owner is required.")
             return super().delete(*args, **kwargs)
+
+
+class Throttle(models.Model):
+    """One rate-limit counter (see accounts/throttle.py). The key is a hash, so
+    no email or IP address is stored here."""
+
+    key = models.CharField(max_length=64, primary_key=True)
+    hits = models.PositiveIntegerField(default=0)
+    window_start = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "sign_in_throttle"

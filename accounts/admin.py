@@ -1,6 +1,10 @@
 from django.contrib import admin
 
+from accounts.forms import ThrottledAdminAuthenticationForm
 from accounts.models import User
+
+# The admin sign-in page gets the same lockout as the app's own.
+admin.site.login_form = ThrottledAdminAuthenticationForm
 
 
 @admin.register(User)
