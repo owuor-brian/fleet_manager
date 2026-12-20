@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-header">
   <div><h1>{% if person %}{{ person }}{% else %}Add person{% endif %}</h1>{% if person %}<p class="subtitle">{{ person.email }}</p>{% endif %}</div>
-  <a class="btn btn-secondary" href="{% url 'people' %}">Back</a>
+  <a class="btn btn-secondary" href="{% url 'people' %}">Back to people</a>
 </div>
 <div class="grid-2">
   <section class="card">
@@ -12,7 +12,7 @@
       {% include "partials/form_errors.html" %}
       {% for field in form %}{% include "partials/field.html" with field=field %}{% endfor %}
       {% if not person %}<p class="small muted">Give the new person their password in person. They can change it under My account.</p>{% endif %}
-      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save</button>
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save person</button>
     </form>
   </section>
   {% if person and password_form %}

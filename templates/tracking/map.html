@@ -12,8 +12,8 @@
   <section class="card">
     <div class="card-head"><h2>Vehicles</h2></div>
     <ul id="vehicle-list" class="list vehicle-list">
-      {% for v in vehicles %}<li><button type="button" disabled><div><div class="strong">{{ v.plate }}</div></div></button></li>
-      {% empty %}<li class="empty">No vehicles yet.</li>{% endfor %}
+      {% for v in vehicles %}<li><button type="button" disabled><span class="plate">{{ v.plate }}</span></button></li>
+      {% empty %}<li class="empty">No vehicles on record.</li>{% endfor %}
     </ul>
   </section>
 </div>

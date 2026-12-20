@@ -22,7 +22,7 @@
       <div class="field"><label for="fence-name">Name</label><input id="fence-name" type="text" name="name" maxlength="100" value="{% if fence %}{{ fence.name }}{% else %}Nairobi{% endif %}"></div>
       <input type="hidden" name="geojson" value="">
       <p id="fence-error" class="error-text hidden" role="alert"></p>
-      <button type="submit" class="btn btn-primary btn-block" data-busy="Saving…">Save boundary</button>
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save boundary</button>
       <p class="xsmall muted">Every saved version is kept and recorded in the audit log.</p>
     </form>
   </section>

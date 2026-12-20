@@ -12,9 +12,9 @@
     <li class="list-row">
       <div class="main">
         <div class="title">{{ p.full_name|default:"No name" }}{% if p.pk == user.pk %} <span class="muted">(you)</span>{% endif %}</div>
-        <div class="meta">{{ p.email }} · {{ p.phone|default:"No phone" }}</div>
+        <div class="meta"><span>{{ p.email }}</span><span>{{ p.phone|default:"No phone" }}</span></div>
       </div>
-      <div class="row">
+      <div class="end">
         {% if p.is_demo %}<span class="badge badge-sky">Sample</span>{% endif %}
         {% if not p.is_active %}<span class="badge badge-amber">Disabled</span>{% endif %}
         <span class="badge badge-slate">{{ p.role_label }}</span>
@@ -23,6 +23,6 @@
     </li>
     {% endfor %}
   </ul>
-  {% else %}<p class="empty">No people yet.</p>{% endif %}
+  {% else %}<p class="empty">Only you can sign in so far. <a class="underline" href="{% url 'person_new' %}">Add someone</a> to let them work the counter.</p>{% endif %}
 </section>
 {% endblock %}

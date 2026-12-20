@@ -71,6 +71,39 @@ def format_nairobi(value: datetime | None) -> str:
     return timezone.localtime(value).strftime("%d %b %Y, %H:%M")
 
 
+# The audit log stores table names. People read these, so give them words.
+AUDIT_ENTITY_LABEL = {
+    "payments": "Payment",
+    "hires": "Hire",
+    "vehicles": "Vehicle",
+    "vehicle_rates": "Daily rate",
+    "clients": "Client",
+    "breaches": "Boundary alert",
+    "notifications": "Alert sent",
+    "geofences": "City boundary",
+    "users": "Person",
+    "app_settings": "Settings",
+    "message_templates": "Alert message",
+}
+AUDIT_ENTITY_PLURAL = {
+    "payments": "Payments",
+    "hires": "Hires",
+    "vehicles": "Vehicles",
+    "vehicle_rates": "Daily rates",
+    "clients": "Clients",
+    "breaches": "Boundary alerts",
+    "notifications": "Alerts sent",
+    "geofences": "City boundary",
+    "users": "People",
+    "app_settings": "Settings",
+    "message_templates": "Alert messages",
+}
+
+
+def entity_label(key: str) -> str:
+    return AUDIT_ENTITY_LABEL.get(key, str(key).replace("_", " "))
+
+
 def nairobi_midnight(now: datetime | None = None) -> datetime:
     local = timezone.localtime(now or timezone.now())
     return local.replace(hour=0, minute=0, second=0, microsecond=0)

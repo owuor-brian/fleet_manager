@@ -205,6 +205,10 @@ p { margin: 0; }
   border-bottom: 1px solid var(--line);
 }
 .page-header h1 { font-size: var(--t-xl); }
+/* A heading that names a vehicle carries the plate itself, not "Title · KDA 101A". */
+.title-plate { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+@media (min-width: 640px) { .fields .form-actions { grid-column: span 2; } }
 
 /* ── Dashboard: the tally line, then what needs chasing ──────────────────── */
 .tally {
@@ -269,14 +273,15 @@ a.stat:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 a.list-row { margin: 0 -1.25rem; padding-inline: 1.25rem; text-decoration: none; }
 a.list-row:hover { background: rgb(242 194 48 / .14); }
 a.list-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.list-row .main { min-width: 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.list-row .main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; }
+.list-row .main:has(> .plate) { flex-direction: row; align-items: center; gap: .75rem; flex-wrap: wrap; }
 /* Title over meta. Meta items are spaced, not joined by punctuation. */
 .list-row .title { display: block; font-weight: 650; overflow-wrap: anywhere; }
 .list-row .meta { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: var(--t-sm); color: var(--muted); }
 .list-row .end { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
 .empty { padding: 2rem 0; color: var(--muted); font-size: var(--t-sm); }
 /* On a phone every row stacks the same way, short ones included. */
-@media (max-width: 560px) { .list-row .main { flex-direction: column; align-items: flex-start; gap: .35rem; } }
+@media (max-width: 560px) { .list-row .main:has(> .plate) { flex-direction: column; align-items: flex-start; gap: .35rem; } }
 dl.facts { margin: 0; }
 dl.facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; font-size: var(--t-sm); }
 dl.facts > div + div { border-top: 1px solid var(--line); }

@@ -4,8 +4,8 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <h1>{{ hire.vehicle.plate }} · {{ hire.client.full_name }}</h1>
-    <p class="subtitle">{{ hire.vehicle.make }} {{ hire.vehicle.model }} · <a class="underline" href="tel:{{ hire.client.phone }}">{{ hire.client.phone }}</a></p>
+    <h1 class="title-plate"><span class="plate plate-lg">{{ hire.vehicle.plate }}</span> {{ hire.client.full_name }}</h1>
+    <p class="subtitle">{{ hire.vehicle.make }} {{ hire.vehicle.model }}, <a class="underline" href="tel:{{ hire.client.phone }}">{{ hire.client.phone }}</a></p>
   </div>
   {% state_badge s.state %}
 </div>
@@ -57,7 +57,7 @@
         {% include "partials/field.html" with field=payment_form.received_at %}
       </div>
       <p id="payment-preview" class="small muted" aria-live="polite"></p>
-      <button type="submit" class="btn btn-primary" data-busy="Saving…">Save payment</button>
+      <button type="submit" class="btn btn-primary" data-busy="Saving…">Log payment</button>
     </form>
     {% endif %}
   </section>
@@ -69,10 +69,12 @@
       {% for p in payments %}
       <li class="list-row small">
         <div class="main">
-          <div class="num strong">{{ p.amount_minor|kes }} · {{ p.method_label }} · <span class="mono">{{ p.reference }}</span></div>
-          <div class="muted">{{ p.received_at|nairobi }}{% if p.logged_by %} · logged by {{ p.logged_by }}{% endif %}{% if p.reverses_payment_id %} · Reversal: {{ p.reason }}{% endif %}</div>
+          <span>
+          <div class="title num">{{ p.amount_minor|kes }} by {{ p.method_label }}</div>
+          <div class="meta"><span class="mono">{{ p.reference }}</span><span>{{ p.received_at|nairobi }}</span>{% if p.logged_by %}<span>Logged by {{ p.logged_by }}</span>{% endif %}{% if p.reverses_payment_id %}<span>Reverses a payment: {{ p.reason }}</span>{% endif %}</div>
+          </span>
         </div>
-        <div class="row">
+        <div class="end">
           {% if p.reverses_payment_id %}<span class="badge badge-amber">Reversal</span>{% endif %}
           {% if p.pk in reversed_ids %}<span class="badge badge-slate">Reversed</span>{% endif %}
           {% if is_owner and not p.reverses_payment_id and p.pk not in reversed_ids %}
@@ -82,7 +84,7 @@
       </li>
       {% endfor %}
     </ul>
-    {% else %}<p class="empty">No payments yet.</p>{% endif %}
+    {% else %}<p class="empty">No payments logged against this hire yet.</p>{% endif %}
   </section>
 </div>
 <p class="small mt-2"><a class="underline" href="{% url 'hires' %}">Back to hires</a></p>

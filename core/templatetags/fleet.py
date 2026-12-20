@@ -3,7 +3,7 @@ import json
 from django import template
 from django.utils.html import format_html
 
-from core.formatting import METHOD_LABEL, format_duration, format_kes, format_nairobi
+from core.formatting import METHOD_LABEL, entity_label as _entity_label, format_duration, format_kes, format_nairobi
 
 register = template.Library()
 
@@ -36,6 +36,11 @@ def neg_duration(delta):
 @register.filter
 def method_label(value):
     return METHOD_LABEL.get(value, value)
+
+
+@register.filter
+def entity_label(value):
+    return _entity_label(value)
 
 
 @register.filter

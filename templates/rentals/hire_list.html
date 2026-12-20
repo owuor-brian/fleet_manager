@@ -26,7 +26,7 @@
         <span>
           <span class="title">{{ h.client.full_name }}</span>
           <span class="meta">
-          {% if s.state == 'returned' %}Returned {{ h.returned_at|nairobi }} · {{ h.days_charged|plural }}
+          {% if s.state == 'returned' %}Returned {{ h.returned_at|nairobi }}, {{ h.days_charged|plural }} charged
           {% elif s.state == 'cancelled' %}Cancelled {{ h.cancelled_at|nairobi }}
           {% else %}{% time_left s %}{% endif %}
           </span>

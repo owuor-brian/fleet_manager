@@ -13,9 +13,9 @@
     <li class="stack pad-y">
       <div class="row-between">
         <div>
-          <div class="strong">{{ b.vehicle.plate }} · {{ b.vehicle.make }} {{ b.vehicle.model }}</div>
-          <div class="small muted">Left {{ b.opened_at|nairobi }}{% if b.closed_at %} · back inside {{ b.closed_at|nairobi }}{% else %} · still outside{% endif %}</div>
-          {% if b.hire %}<div class="small muted">{{ b.hire.client.full_name }} · <a class="underline" href="tel:{{ b.hire.client.phone }}">{{ b.hire.client.phone }}</a></div>{% endif %}
+          <div class="title-plate"><span class="plate">{{ b.vehicle.plate }}</span> <span class="strong">{{ b.vehicle.make }} {{ b.vehicle.model }}</span></div>
+          <div class="small muted mt-1">Left {{ b.opened_at|nairobi }}{% if b.closed_at %}, back inside {{ b.closed_at|nairobi }}{% else %}, still outside{% endif %}</div>
+          {% if b.hire %}<div class="small muted">On hire to {{ b.hire.client.full_name }}, <a class="underline" href="tel:{{ b.hire.client.phone }}">{{ b.hire.client.phone }}</a></div>{% endif %}
         </div>
         <div class="row">
           {% if b.shows_badge %}<span class="badge badge-red">{% if b.closed_at %}Needs acknowledgement{% else %}Outside{% endif %}</span>{% endif %}
@@ -46,7 +46,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">No boundary alerts.</p>
+  <p class="empty">No boundary alerts. Every tracked vehicle is inside the city boundary.</p>
   {% endif %}
 </section>
 {% endblock %}

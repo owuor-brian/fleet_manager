@@ -3,6 +3,8 @@ from django import forms
 from accounts.models import User
 from core.models import AppSettings, MessageTemplate
 
+from core.formatting import AUDIT_ENTITY_PLURAL
+
 AUDIT_ENTITIES = [
     "payments", "hires", "vehicles", "vehicle_rates", "clients", "breaches",
     "notifications", "geofences", "users", "app_settings", "message_templates",
@@ -39,7 +41,7 @@ class TemplateForm(forms.ModelForm):
 
 class AuditFilterForm(forms.Form):
     entity = forms.ChoiceField(
-        label="What", required=False, choices=[("", "Everything")] + [(e, e.replace("_", " ")) for e in AUDIT_ENTITIES]
+        label="What", required=False, choices=[("", "Everything")] + [(e, AUDIT_ENTITY_PLURAL.get(e, e)) for e in AUDIT_ENTITIES]
     )
     actor = forms.ChoiceField(label="Who", required=False)
     date_from = forms.DateField(label="From", required=False, widget=forms.DateInput(attrs={"type": "date"}))

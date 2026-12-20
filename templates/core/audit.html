@@ -19,11 +19,11 @@
     <li>
       <details class="audit">
         <summary>
-          <span><span class="badge {% if e.action == 'insert' %}badge-green{% elif e.action == 'delete' %}badge-red{% else %}badge-sky{% endif %}">{{ e.action }}</span>
-            <span class="strong">{{ e.entity|underscores_to_spaces }}</span>
-            {% with keys=e.changed_keys %}{% if keys %}<span class="muted"> · {{ keys|join:", " }}</span>{% endif %}{% endwith %}
+          <span><span class="badge {% if e.action == 'insert' %}badge-green{% elif e.action == 'delete' %}badge-red{% else %}badge-sky{% endif %}">{% if e.action == 'insert' %}Added{% elif e.action == 'delete' %}Removed{% else %}Changed{% endif %}</span>
+            <span class="strong">{{ e.entity|entity_label }}</span>
+            {% with keys=e.changed_keys %}{% if keys %}<span class="muted">{{ keys|join:", " }}</span>{% endif %}{% endwith %}
           </span>
-          <span class="muted">{{ who }} · {{ e.at|nairobi }}</span>
+          <span class="muted">{{ who }}, {{ e.at|nairobi }}</span>
         </summary>
         <div class="audit-body mono">
           {% if e.action == 'update' %}
@@ -37,7 +37,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">No entries match.</p>
+  <p class="empty">No changes match these filters. Widen the dates or clear the actor.</p>
   {% endif %}
   <div class="row-between mt-1">
     {% if page.has_previous %}<a class="btn btn-secondary" href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
