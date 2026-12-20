@@ -53,6 +53,7 @@ def dashboard(request):
         or 0,
         "clients": Client.objects.count(),
         "attention": attention,
+        "out_now": [r for r in rows if r[1].state == "active"],
     }
     fleet_total = vehicles.count()
     open_hires = len(rows)

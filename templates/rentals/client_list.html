@@ -17,10 +17,12 @@
       <div class="main">
         <div class="title">{{ c.full_name }}</div>
         <div class="meta">
-          <a class="underline" href="tel:{{ c.phone }}">{{ c.phone }}</a>{% if c.national_id %} · ID {{ c.national_id }}{% endif %}{% if c.licence_number %} · DL {{ c.licence_number }}{% endif %}
+          <a class="underline" href="tel:{{ c.phone }}">{{ c.phone }}</a>
+          {% if c.national_id %}<span class="muted">ID {{ c.national_id }}</span>{% endif %}
+          {% if c.licence_number %}<span class="muted">Licence {{ c.licence_number }}</span>{% endif %}
         </div>
       </div>
-      <div class="row">
+      <div class="end">
         {% if c.is_demo %}<span class="badge badge-sky">Sample</span>{% endif %}
         <a class="btn btn-ghost" href="{% url 'client_edit' c.pk %}">Edit</a>
       </div>
@@ -28,7 +30,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">{% if q %}No clients found.{% else %}No clients yet. <a class="underline" href="{% url 'client_new' %}">Add the first one</a>.{% endif %}</p>
+  <p class="empty">{% if q %}No clients match that search.{% else %}No clients yet. <a class="underline" href="{% url 'client_new' %}">Add the first one</a> before starting a hire.{% endif %}</p>
   {% endif %}
 </section>
 {% endblock %}

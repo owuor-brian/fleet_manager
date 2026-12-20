@@ -40,7 +40,7 @@ class CleanDatabaseTests(TestCase):
             with self.subTest(key=key):
                 self.assertEqual(ctx[key], 0)
         self.assertEqual(ctx["attention"], [])
-        for stat in ("on_hire", "available", "due_back", "overdue"):
+        for stat in ("on_hire", "available"):
             with self.subTest(stat=stat):
                 self.assertContains(res, f'data-stat="{stat}">0<', html=False)
 
@@ -52,9 +52,9 @@ class CleanDatabaseTests(TestCase):
 
     def test_empty_lists_say_so(self):
         self.client.force_login(make_owner())
-        self.assertContains(self.client.get(reverse("vehicles")), "No vehicles yet.")
+        self.assertContains(self.client.get(reverse("vehicles")), "No vehicles on record.")
         self.assertContains(self.client.get(reverse("clients")), "No clients yet.")
-        self.assertContains(self.client.get(reverse("hires")), "No hires here.")
+        self.assertContains(self.client.get(reverse("hires")), "No hires in this state.")
         self.assertContains(self.client.get(reverse("alerts")), "No boundary alerts.")
 
     def test_source_has_no_old_sample_names(self):

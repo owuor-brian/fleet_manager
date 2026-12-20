@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b2545">
+  <meta name="theme-color" content="#17191a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>{% block title %}Fleet Manager{% endblock %} · Fleet Manager</title>
@@ -20,7 +20,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
     <a class="sidebar-brand" href="{% url 'dashboard' %}">
       <img src="{% static 'icons/icon.svg' %}" alt="" width="30" height="30">
-      <span class="brand-name"><strong>FLEET</strong><small>MANAGER</small></span>
+      <span class="brand-name"><strong>Fleet</strong><small>Manager</small></span>
     </a>
     <nav class="side-nav" aria-label="Main">
       {% for section in nav_sections %}
@@ -49,8 +49,8 @@
         {% include "partials/icon.html" with name="menu" stroke="2.4" %}
       </button>
       <div class="top-right">
-        {% if user.last_login %}<span class="last-login">Last login: {{ user.last_login|date:"Y-m-d H:i:s" }}</span>{% endif %}
-        <a class="top-icon" href="{% url 'account' %}" title="My account">{% include "partials/icon.html" with name="mail" %}</a>
+        {% if user.last_login %}<span class="last-login">Last login: {{ user.last_login|date:"j M, H:i" }}</span>{% endif %}
+        <a class="top-icon" href="{% url 'account' %}" title="My account">{% include "partials/icon.html" with name="user" %}</a>
         {% if is_owner %}
         <a class="top-icon bell" href="{% url 'alerts' %}" title="Boundary alerts">
           {% include "partials/icon.html" with name="bell" %}
@@ -58,7 +58,7 @@
         </a>
         {% endif %}
         <a class="hello" href="{% url 'account' %}">
-          <span class="hello-text">Hello, <strong>{{ user.full_name|default:user.email|upper }}</strong></span>
+          <span class="hello-text">{{ user.full_name|default:user.email }}</span>
           <span class="avatar" aria-hidden="true">{{ user.full_name|default:user.email|first|upper }}</span>
         </a>
       </div>

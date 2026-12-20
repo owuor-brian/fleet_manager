@@ -1,59 +1,74 @@
 {% extends "base.html" %}
-{% block body_class %} class="page-dashboard"{% endblock %}
+{% load fleet %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<section class="hero">
+<div class="page-header">
   <div>
-    <span class="eyebrow">Fleet overview · {% now "l j F" %}</span>
-    <h1 class="display">Anapa Car Rental <span class="serif">Fleet manager</span></h1>
-    <p class="lede">{% if fleet_total %}{{ fleet_total }} vehicle{{ fleet_total|pluralize }} and {{ clients }} client{{ clients|pluralize }} on record. Here is how your fleet is doing right now.{% else %}Your fleet is empty. Add your first vehicle to get started.{% endif %}</p>
+    <h1>Today, {% now "j F" %}</h1>
+    <p class="subtitle">{% if fleet_total %}{{ fleet_total }} vehicle{{ fleet_total|pluralize }}, {{ clients }} client{{ clients|pluralize }}{% else %}No vehicles on record yet{% endif %}</p>
   </div>
-  <div class="hero-actions">
-    <a class="btn btn-primary btn-arrow" href="{% url 'hire_new' %}">Start a new hire</a>
-    {% if is_owner %}<a class="btn btn-secondary" href="{% url 'map' %}">{% include "partials/icon.html" with name="pin" %} Live map</a>{% else %}<a class="btn btn-secondary" href="{% url 'vehicles' %}">{% include "partials/icon.html" with name="car" %} Vehicles</a>{% endif %}
+  <a class="btn btn-primary" href="{% url 'hire_new' %}">Start a hire</a>
+</div>
+
+<dl class="tally">
+  <div>
+    <dt>On hire</dt>
+    <dd class="num" data-stat="on_hire">{{ on_hire }}</dd>
   </div>
+  <div>
+    <dt>Available</dt>
+    <dd class="num" data-stat="available">{{ available }}</dd>
+  </div>
+  <div>
+    <dt>Taken today</dt>
+    <dd class="num money">{{ paid_today|kes }}</dd>
+  </div>
+</dl>
+
+<section class="board">
+  <div class="board-head">
+    <h2>Needs chasing</h2>
+    {% if attention %}<a class="small underline" href="{% url 'hires' %}">All hires</a>{% endif %}
+  </div>
+  {% if attention %}
+    <div class="hire-list">
+      {% for h, s in attention %}
+        <a class="hire-row{% if s.state == 'overdue' %} is-late{% endif %}" href="{% url 'hire_detail' h.pk %}">
+          <span class="plate plate-lg">{{ h.vehicle.plate }}</span>
+          <span class="hire-who">
+            <span class="name">{{ h.client.full_name }}</span>
+            <span class="when">{% time_left s %}</span>
+          </span>
+          <span class="hire-end">
+            {% if s.balance_minor > 0 %}<span class="strong">{{ s.balance_minor|kes }}</span><br><span class="xsmall muted">owed if returned now</span>
+            {% else %}<span class="small muted">Nothing owed</span>{% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">
+      {% if on_hire %}Every hire still has paid time left. Nothing to chase.
+      {% else %}No vehicles are out. <a class="underline" href="{% url 'hire_new' %}">Start a hire</a> to see it here.{% endif %}
+    </p>
+  {% endif %}
 </section>
 
-<div class="tiles">
-  <section class="tile tile-blue">
-    <div class="tile-art">{% include "partials/car_art.html" with badge="key" %}</div>
-    <div class="tile-body">
-      <h2 class="tile-label">Vehicles on hire</h2>
-      <div class="tile-value" data-stat="on_hire">{{ on_hire }}</div>
-      <p class="tile-text">Out with clients right now, {{ on_hire_pct }}% of your fleet.</p>
-      <div class="tile-bar"><span style="width: {{ on_hire_pct }}%"></span></div>
-      <a class="tile-btn" href="{% url 'hires' %}">View hires</a>
-    </div>
-  </section>
-  <section class="tile tile-green">
-    <div class="tile-art">{% include "partials/car_art.html" with badge="check" %}</div>
-    <div class="tile-body">
-      <h2 class="tile-label">Available vehicles</h2>
-      <div class="tile-value" data-stat="available">{{ available }}</div>
-      <p class="tile-text">Ready to hire out, {{ available_pct }}% of your fleet.</p>
-      <div class="tile-bar"><span style="width: {{ available_pct }}%"></span></div>
-      <a class="tile-btn" href="{% url 'hire_new' %}">Start a new hire</a>
-    </div>
-  </section>
-  <section class="tile tile-amber">
-    <div class="tile-art">{% include "partials/car_art.html" with badge="clock" %}</div>
-    <div class="tile-body">
-      <h2 class="tile-label">Due back</h2>
-      <div class="tile-value" data-stat="due_back">{{ due_back }}</div>
-      <p class="tile-text">Paid time is over and the grace period is running.</p>
-      <div class="tile-bar"><span style="width: {{ due_back_pct }}%"></span></div>
-      <a class="tile-btn" href="{% url 'hires' %}?state=due_back">View due back</a>
-    </div>
-  </section>
-  <section class="tile tile-red">
-    <div class="tile-art">{% include "partials/car_art.html" with badge="alert" %}</div>
-    <div class="tile-body">
-      <h2 class="tile-label">Overdue</h2>
-      <div class="tile-value" data-stat="overdue">{{ overdue }}</div>
-      <p class="tile-text">The grace period has ended. Contact these clients.</p>
-      <div class="tile-bar"><span style="width: {{ overdue_pct }}%"></span></div>
-      <a class="tile-btn" href="{% url 'hires' %}?state=overdue">View overdue</a>
-    </div>
-  </section>
-</div>
+{% if out_now %}
+<section class="board">
+  <div class="board-head"><h2>Out now</h2></div>
+  <div class="hire-list">
+    {% for h, s in out_now %}
+      <a class="hire-row" href="{% url 'hire_detail' h.pk %}">
+        <span class="plate">{{ h.vehicle.plate }}</span>
+        <span class="hire-who">
+          <span class="name">{{ h.client.full_name }}</span>
+          <span class="when">{% time_left s %}</span>
+        </span>
+        <span class="hire-end"><span class="small muted">Back {{ s.paid_until|nairobi }}</span></span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

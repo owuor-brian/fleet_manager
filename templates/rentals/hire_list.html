@@ -22,12 +22,15 @@
     {% for h, s in rows %}
     <li><a class="list-row" href="{% url 'hire_detail' h.pk %}">
       <div class="main">
-        <div class="title">{{ h.vehicle.plate }} · {{ h.client.full_name }}</div>
-        <div class="meta">
+        <span class="plate">{{ h.vehicle.plate }}</span>
+        <span>
+          <span class="title">{{ h.client.full_name }}</span>
+          <span class="meta">
           {% if s.state == 'returned' %}Returned {{ h.returned_at|nairobi }} · {{ h.days_charged|plural }}
           {% elif s.state == 'cancelled' %}Cancelled {{ h.cancelled_at|nairobi }}
           {% else %}{% time_left s %}{% endif %}
-        </div>
+          </span>
+        </span>
       </div>
       <div class="end">
         {% state_badge s.state %}
@@ -37,7 +40,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">No hires here.</p>
+  <p class="empty">{% if q %}No hires match that search.{% else %}No hires in this state.{% endif %}</p>
   {% endif %}
 </section>
 {% endblock %}

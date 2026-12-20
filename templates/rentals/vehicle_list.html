@@ -16,13 +16,16 @@
     {% for v, rate in rows %}
     <li class="list-row">
       <div class="main">
-        <div class="title">{{ v.plate }} <span class="muted normal">· {{ v.make }} {{ v.model }}{% if v.colour %}, {{ v.colour }}{% endif %}</span></div>
-        <div class="meta num">
-          {% if rate %}{{ rate|kes }} per day{% else %}<span class="text-amber">No rate set</span>{% endif %}
-          {% if is_owner %}· {% if v.gps_device_id %}Tracker {{ v.get_gps_provider_display }} {{ v.gps_device_id }}{% else %}No tracker{% endif %}{% endif %}
-        </div>
+        <span class="plate">{{ v.plate }}</span>
+        <span>
+          <span class="title">{{ v.make }} {{ v.model }}{% if v.colour %}, {{ v.colour }}{% endif %}</span>
+          <span class="meta num">
+            {% if rate %}{{ rate|kes }} per day{% else %}<span class="text-amber">No rate set</span>{% endif %}
+            {% if is_owner %}{% if v.gps_device_id %}<span class="muted">Tracker {{ v.get_gps_provider_display }} {{ v.gps_device_id }}</span>{% else %}<span class="muted">No tracker</span>{% endif %}{% endif %}
+          </span>
+        </span>
       </div>
-      <div class="row">
+      <div class="end">
         {% if v.is_demo %}<span class="badge badge-sky">Sample</span>{% endif %}
         {% if is_owner and v.pk in alert_ids %}<span class="badge badge-red">Boundary alert</span>{% endif %}
         <span class="badge {% if v.status == 'available' %}badge-green{% elif v.status == 'on_hire' %}badge-sky{% elif v.status == 'maintenance' %}badge-amber{% else %}badge-slate{% endif %}">{{ v.status_label }}</span>
@@ -35,7 +38,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">No vehicles yet.{% if is_owner %} <a class="underline" href="{% url 'vehicle_new' %}">Add the first one</a>.{% endif %}</p>
+  <p class="empty">No vehicles on record.{% if is_owner %} <a class="underline" href="{% url 'vehicle_new' %}">Add the first one</a> to start hiring out.{% endif %}</p>
   {% endif %}
 </section>
 {% endblock %}
