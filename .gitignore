@@ -22,4 +22,5 @@ htmlcov/
 *.jpeg
 10k-websites-skill/
 .claude/
+.vscode/
 .neon
