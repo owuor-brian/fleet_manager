@@ -2,7 +2,9 @@
 
 Installable web app (PWA) for a Nairobi car rental fleet. It covers vehicles, clients, hires, payments, rolling 24-hour rental time, a live GPS map, city-boundary alerts, reports and an audit log. The requirements are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-It is a server-rendered **Django** application on **PostgreSQL**. It replaces the earlier React, Vite and Supabase version.
+It is a server-rendered **Django** application on **PostgreSQL**, hosted on [Neon](https://neon.com). It replaces the earlier React, Vite and Supabase version.
+
+Already set up and just need to start it again? See [docs/RUNNING.md](docs/RUNNING.md).
 
 | Part | What it uses |
 |---|---|
@@ -20,7 +22,8 @@ A new database is empty. There are no vehicles, clients, hires, bookings, paymen
 
 ## 1. Install
 
-You need Python 3.12 or later and PostgreSQL 14 or later.
+You need Python 3.12 or later, and a PostgreSQL 14 or later database. The next step
+sets one up on Neon, so you do not have to install PostgreSQL yourself.
 
 ```bash
 python -m venv .venv
@@ -29,31 +32,69 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## 2. Configure PostgreSQL and the environment
+## 2. Configure the database and the environment
 
-Create a database and a user. For example, in `psql` as an admin:
+Copy the example settings first:
+
+```bash
+cp .env.example .env
+```
+
+### The database, on Neon
+
+Install the Neon CLI and link a project. `neon init` writes `DATABASE_URL` and the
+other Neon values straight into `.env`:
+
+```bash
+npm i -g neon
+neon login
+neon init --no-config
+```
+
+`--no-config` matters: without it the CLI also writes a `neon.ts` and pulls in the
+`@neon/config` and `@neon/env` JavaScript packages, which this Django project
+cannot use.
+
+Work on a branch rather than the default one. A Neon branch is a copy-on-write
+clone, so make one wherever you would make a git branch:
+
+```bash
+neon checkout dev --create
+```
+
+That also rewrites `DATABASE_URL` in `.env` to point at the new branch.
+
+### Or a local PostgreSQL
+
+If you would rather run PostgreSQL yourself, create a database and a user, for
+example in `psql` as an admin:
 
 ```sql
 CREATE USER fleet WITH PASSWORD 'choose-a-strong-password';
 CREATE DATABASE fleet OWNER fleet;
 ```
 
-Then copy the example settings and fill them in:
+Then set `DATABASE_URL` by hand:
 
-```bash
-cp .env.example .env
+```
+DATABASE_URL=postgres://fleet:choose-a-strong-password@localhost:5432/fleet
 ```
 
-These are the minimum values for running locally:
+### The rest of the settings
+
+Whichever database you chose, these are the minimum values for running locally:
 
 ```
 DJANGO_SECRET_KEY=<python -c "import secrets; print(secrets.token_urlsafe(50))">
 DJANGO_DEBUG=true
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-DATABASE_URL=postgres://fleet:choose-a-strong-password@localhost:5432/fleet
 ```
 
-`.env` is read automatically, and real environment variables take priority over it. Never commit `.env`. Every external service (SMS, push, Protrack, the webhook) is optional. When one is not configured, the app says so and sends or polls nothing.
+`.env` is read automatically, and real environment variables take priority over it,
+so an exported `DATABASE_URL` silently overrides the file. Never commit `.env`, and
+never commit `.neon`, which records the linked project and current branch. Every
+external service (SMS, push, Protrack, the webhook) is optional. When one is not
+configured, the app says so and sends or polls nothing.
 
 ## 3. Create the tables
 
@@ -87,7 +128,9 @@ python manage.py run_worker
 python manage.py test
 ```
 
-The tests need the PostgreSQL user to be allowed to create a test database (`ALTER USER fleet CREATEDB;`). They cover:
+The tests need the database user to be allowed to create a test database. On Neon
+the `neondb_owner` role already can. On a local PostgreSQL, grant it with
+`ALTER USER fleet CREATEDB;`. They cover:
 
 - the clean database and the dashboard showing zero
 - sign-in, owner and staff permissions, and CSRF
@@ -146,7 +189,8 @@ The seed command prints passwords for two sample accounts. Every sample record i
 - Sign-in is rate limited: 10 failed attempts for one email, or 30 from one IP address, lock sign-in for 15 minutes (the admin sign-in too). Password-reset emails are capped at 3 per address and 5 per IP address per hour.
 - Run `python manage.py migrate` and `python manage.py collectstatic`. WhiteNoise serves the static files.
 - Run two processes, the web server and the worker (see the [Procfile](Procfile)). Where a worker process is not possible, call `POST /tasks/poll-gps/`, `/tasks/send-notifications/` and `/tasks/purge-positions/` from a scheduler, with the `X-Cron-Secret` header.
-- Docker: `docker compose up --build` starts PostgreSQL, the web app and the worker. Set `POSTGRES_PASSWORD` and `DJANGO_SECRET_KEY` in `.env` first.
+- Docker: `docker compose up --build` starts PostgreSQL, the web app and the worker. Set `POSTGRES_PASSWORD` and `DJANGO_SECRET_KEY` in `.env` first. Compose sets its own `DATABASE_URL` for the bundled database, so it ignores a Neon one in `.env`.
+- On Neon, use the **pooled** `DATABASE_URL` that `neon env pull` writes. Deploy from a branch you keep for production, and remember Neon compute scales to zero when idle, so the first request after a quiet spell is slower.
 
 **Moving from the Supabase version:** this version no longer uses Supabase, Supabase Auth, Edge Functions, pg_cron or the static Netlify build. A deployment needs a host that runs Python, a PostgreSQL database, and a second process (or an external scheduler) for the jobs. Users and data are not migrated automatically. The Supabase version was never used in production, so the new database starts empty.
 
